@@ -1,5 +1,6 @@
 using EvaluacionTecnica.Business.Services;
 using EvaluacionTecnica.Data.Entities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
@@ -33,8 +34,15 @@ namespace EvaluacionTecnica.Presentation.Controllers
         {
             if (ModelState.IsValid)
             {
-                await _roleService.CreateRoleAsync(role);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    await _roleService.CreateRoleAsync(role);
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar el rol. Verifica que no exista un registro duplicado.");
+                }
             }
             return View(role);
         }
@@ -60,8 +68,15 @@ namespace EvaluacionTecnica.Presentation.Controllers
 
             if (ModelState.IsValid)
             {
-                await _roleService.UpdateRoleAsync(role);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    await _roleService.UpdateRoleAsync(role);
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo actualizar el rol. Verifica que no exista un registro duplicado.");
+                }
             }
             return View(role);
         }
@@ -80,8 +95,17 @@ namespace EvaluacionTecnica.Presentation.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            await _roleService.DeleteRoleAsync(id);
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                await _roleService.DeleteRoleAsync(id);
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "No se pudo eliminar el rol porque está siendo utilizado.");
+                var role = await _roleService.GetRoleByIdAsync(id);
+                return View("Delete", role);
+            }
         }
     }
 }

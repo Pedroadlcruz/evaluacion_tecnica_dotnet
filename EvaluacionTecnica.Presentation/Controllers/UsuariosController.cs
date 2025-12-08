@@ -3,6 +3,7 @@ using EvaluacionTecnica.Data.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 
 namespace EvaluacionTecnica.Presentation.Controllers
@@ -38,8 +39,15 @@ namespace EvaluacionTecnica.Presentation.Controllers
         {
             if (ModelState.IsValid)
             {
-                await _usuarioService.CreateUsuarioAsync(usuario);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    await _usuarioService.CreateUsuarioAsync(usuario);
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar el usuario. Verifica datos duplicados o relaciones.");
+                }
             }
             var roles = await _roleService.GetAllRolesAsync();
             ViewData["RoleId"] = new SelectList(roles, "Id", "Nombre", usuario.RoleId);
@@ -70,8 +78,15 @@ namespace EvaluacionTecnica.Presentation.Controllers
 
             if (ModelState.IsValid)
             {
-                await _usuarioService.UpdateUsuarioAsync(usuario);
-                return RedirectToAction(nameof(Index));
+                try
+                {
+                    await _usuarioService.UpdateUsuarioAsync(usuario);
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo actualizar el usuario. Verifica datos duplicados o relaciones.");
+                }
             }
             var roles = await _roleService.GetAllRolesAsync();
             ViewData["RoleId"] = new SelectList(roles, "Id", "Nombre", usuario.RoleId);
@@ -92,8 +107,17 @@ namespace EvaluacionTecnica.Presentation.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            await _usuarioService.DeleteUsuarioAsync(id);
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                await _usuarioService.DeleteUsuarioAsync(id);
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "No se pudo eliminar el usuario porque está siendo utilizado.");
+                var usuario = await _usuarioService.GetUsuarioByIdAsync(id);
+                return View("Delete", usuario);
+            }
         }
     }
 }
