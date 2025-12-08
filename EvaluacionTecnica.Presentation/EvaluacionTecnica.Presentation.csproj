@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EvaluacionTecnica.Business\EvaluacionTecnica.Business.csproj" />
+    <ProjectReference Include="..\EvaluacionTecnica.Data\EvaluacionTecnica.Data.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
