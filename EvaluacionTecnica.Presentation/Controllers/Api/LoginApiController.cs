@@ -34,6 +34,7 @@ namespace EvaluacionTecnica.Presentation.Controllers.Api
                 return Unauthorized(new { message = "Credenciales inválidas" });
             }
 
+            _logger.LogInformation("Login API exitoso para usuario {Username}", user.Usuario_Nombre);
             return Ok(new
             {
                 message = "Login exitoso",

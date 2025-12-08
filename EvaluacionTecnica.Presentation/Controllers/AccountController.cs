@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
@@ -12,10 +13,12 @@ namespace EvaluacionTecnica.Presentation.Controllers
     public class AccountController : Controller
     {
         private readonly IAuthService _authService;
+        private readonly ILogger<AccountController> _logger;
 
-        public AccountController(IAuthService authService)
+        public AccountController(IAuthService authService, ILogger<AccountController> logger)
         {
             _authService = authService;
+            _logger = logger;
         }
 
         [AllowAnonymous]
@@ -35,6 +38,7 @@ namespace EvaluacionTecnica.Presentation.Controllers
                 var user = await _authService.LoginAsync(model.Usuario_Nombre, model.Contrasena);
                 if (user != null)
                 {
+                    _logger.LogInformation("Login exitoso para usuario {Username}", model.Usuario_Nombre);
                     var claims = new List<Claim>
                     {
                         new Claim(ClaimTypes.Name, user.Usuario_Nombre),
@@ -54,6 +58,7 @@ namespace EvaluacionTecnica.Presentation.Controllers
                 }
 
                 ModelState.AddModelError(string.Empty, "Usuario o contraseña inválidos.");
+                _logger.LogWarning("Login fallido para usuario {Username}", model.Usuario_Nombre);
             }
 
             return View(model);
@@ -64,6 +69,7 @@ namespace EvaluacionTecnica.Presentation.Controllers
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            _logger.LogInformation("Logout ejecutado para usuario {Username}", User?.Identity?.Name);
             return RedirectToAction("Login", "Account");
         }
     }
