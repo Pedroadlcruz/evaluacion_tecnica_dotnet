@@ -18,19 +18,35 @@ Solución .NET 8 con arquitectura de 3 capas: Presentación (ASP.NET Core MVC), 
 ## Base de datos
 ### Opción A: Docker (recomendada)
 ```bash
+export SA_PASSWORD="<TuPasswordSeguro>"   # o DB_PASSWORD
 ./setup_db.sh
 ```
-Levanta Azure SQL Edge en Docker, espera y ejecuta `tables.sql`, `inserts.sql`, `queries.sql` contra `EvaluacionTecnicaDB` en `localhost:1433` con `sa/SimetricaAuth2025!`.
+Levanta Azure SQL Edge en Docker, espera y ejecuta `tables.sql`, `inserts.sql`, `queries.sql` contra `EvaluacionTecnicaDB` en `localhost:1433` usando la contraseña que definas en `SA_PASSWORD`/`DB_PASSWORD`.
 
 ### Opción B: Manual
 1) Asegura un SQL Server accesible (local o remoto).
-2) Ejecuta el script único:
+2) Ejecuta el script único (usa tu usuario/contraseña):
 ```bash
-sqlcmd -S localhost,1433 -U sa -P "SimetricaAuth2025!" -i SQL/EvaluacionTecnicaDB.sql
+sqlcmd -S localhost,1433 -U sa -P "<TuPasswordSeguro>" -i SQL/EvaluacionTecnicaDB.sql
 ```
-3) Verifica que la cadena de conexión en `EvaluacionTecnica.Presentation/appsettings.json` apunte a esa instancia/base.
+3) Configura la cadena de conexión en el proyecto web (ver siguiente sección).
 
 ## Cómo correr la app
+Configura la conexión (elige una):
+- **Opción A (env var):**
+  ```bash
+  export ConnectionStrings__DefaultConnection="Server=localhost,1433;Database=EvaluacionTecnicaDB;User Id=sa;Password=<TuPasswordSeguro>;TrustServerCertificate=True;MultipleActiveResultSets=true"
+  ```
+- **Opción B (archivo local no versionado):** crea `EvaluacionTecnica.Presentation/appsettings.Local.json` (está en `.gitignore`) con:
+  ```json
+  {
+    "ConnectionStrings": {
+      "DefaultConnection": "Server=localhost,1433;Database=EvaluacionTecnicaDB;User Id=sa;Password=<TuPasswordSeguro>;TrustServerCertificate=True;MultipleActiveResultSets=true"
+    }
+  }
+  ```
+
+Luego ejecuta:
 ```bash
 dotnet build EvaluacionTecnica.sln
 dotnet run --project EvaluacionTecnica.Presentation
@@ -42,10 +58,10 @@ Por defecto escucha en `http://localhost:5258` (según `launchSettings.json`).
 ```bash
 curl -i -X POST "http://localhost:5258/api/LoginApi" \
   -H "Content-Type: application/json" \
-  -d '{"Usuario_Nombre":"ADMIN","Contrasena":"SimetricaAuth2025!"}'
+  -d '{"Usuario_Nombre":"ADMIN","Contrasena":"<TuPasswordSeguro>"}'
 ```
 - UI CRUD: navega a `http://localhost:5258`, haz login y usa los menús Roles/Usuarios para crear/editar/eliminar.
 
 ## Notas
 - Scripts SQL incluyen tablas ROLE/USUARIO, inserts de ADMIN/APLICANTE y consultas (inner/left/right/full join y subconsulta).
-- Credenciales sembradas (via inserts): `ADMIN / SimetricaAuth2025!`, `APLICANTE / SimetricaAuth2025!`.
+- Las contraseñas de los inserts las defines tú (según el password que uses en SQL Server).
