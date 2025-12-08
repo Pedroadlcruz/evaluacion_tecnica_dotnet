@@ -64,4 +64,4 @@ curl -i -X POST "http://localhost:5258/api/LoginApi" \
 
 ## Notas
 - Scripts SQL incluyen tablas ROLE/USUARIO, inserts de ADMIN/APLICANTE y consultas (inner/left/right/full join y subconsulta).
-- Las contraseñas de los inserts las defines tú (según el password que uses en SQL Server).
+- Las contraseñas se almacenan hasheadas (PasswordHasher de ASP.NET Core). Los inserts actuales usan el hash de `SimetricaAuth2025!`; si cambias el password, genera el hash y actualiza el SQL.

@@ -1,6 +1,7 @@
 using EvaluacionTecnica.Business.Services;
 using EvaluacionTecnica.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 
 namespace EvaluacionTecnica.Presentation.Controllers.Api
@@ -10,10 +11,12 @@ namespace EvaluacionTecnica.Presentation.Controllers.Api
     public class LoginApiController : ControllerBase
     {
         private readonly IAuthService _authService;
+        private readonly ILogger<LoginApiController> _logger;
 
-        public LoginApiController(IAuthService authService)
+        public LoginApiController(IAuthService authService, ILogger<LoginApiController> logger)
         {
             _authService = authService;
+            _logger = logger;
         }
 
         [HttpPost]
@@ -27,7 +30,8 @@ namespace EvaluacionTecnica.Presentation.Controllers.Api
             var user = await _authService.LoginAsync(model.Usuario_Nombre, model.Contrasena);
             if (user == null)
             {
-                return Unauthorized(new { message = "Usuario o contraseña inválidos" });
+                _logger.LogWarning("Login failed for user {Username}", model.Usuario_Nombre);
+                return Unauthorized(new { message = "Credenciales inválidas" });
             }
 
             return Ok(new
@@ -37,8 +41,6 @@ namespace EvaluacionTecnica.Presentation.Controllers.Api
                 {
                     user.Id,
                     user.Usuario_Nombre,
-                    user.Nombre,
-                    user.Apellido,
                     Role = user.Role?.Nombre
                 }
             });

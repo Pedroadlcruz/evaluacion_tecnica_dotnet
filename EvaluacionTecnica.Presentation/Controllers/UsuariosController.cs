@@ -53,6 +53,7 @@ namespace EvaluacionTecnica.Presentation.Controllers
             {
                 return NotFound();
             }
+            usuario.Contrasena = string.Empty;
             var roles = await _roleService.GetAllRolesAsync();
             ViewData["RoleId"] = new SelectList(roles, "Id", "Nombre", usuario.RoleId);
             return View(usuario);
