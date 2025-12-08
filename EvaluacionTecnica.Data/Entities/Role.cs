@@ -12,7 +12,7 @@ namespace EvaluacionTecnica.Data.Entities
 
         [Required]
         [StringLength(100)]
-        public string Nombre { get; set; }
+        public string Nombre { get; set; } = string.Empty;
 
         [Required]
         [StringLength(50)]

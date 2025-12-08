@@ -16,22 +16,22 @@ namespace EvaluacionTecnica.Data.Entities
 
         [Required]
         [StringLength(100)]
-        public string Nombre { get; set; }
+        public string Nombre { get; set; } = string.Empty;
 
         [Required]
         [StringLength(100)]
-        public string Apellido { get; set; }
+        public string Apellido { get; set; } = string.Empty;
 
         [Required]
         public long Cedula { get; set; }
 
         [Required]
         [StringLength(50)]
-        public string Usuario_Nombre { get; set; }
+        public string Usuario_Nombre { get; set; } = string.Empty;
 
         [Required]
         [StringLength(255)]
-        public string Contrasena { get; set; }
+        public string Contrasena { get; set; } = string.Empty;
 
         [Column(TypeName = "date")]
         public DateTime Fecha_Nacimiento { get; set; }
