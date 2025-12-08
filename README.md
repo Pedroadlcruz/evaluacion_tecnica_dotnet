@@ -1,42 +1,51 @@
 # EvaluacionTecnica
 
-Solución .NET 8 con arquitectura de 3 capas para la prueba técnica: Presentación (ASP.NET Core MVC), Lógica de Negocio y Acceso a Datos.
+Solución .NET 8 con arquitectura de 3 capas: Presentación (ASP.NET Core MVC), Lógica de Negocio y Acceso a Datos.
 
 ## Requisitos
 - .NET SDK 8.0+
-- SQL Server (2019/2022/Azure SQL Edge) accesible desde la máquina local
-- Opcional: Docker Desktop si deseas levantar SQL Server en contenedor
+- SQL Server (2019/2022 o Azure SQL Edge)
+- Docker Desktop (opcional, recomendado para levantar SQL Server rápido)
 
 ## Estructura
 - `EvaluacionTecnica.sln`: solución raíz
-- `EvaluacionTecnica.Presentation`: capa MVC
-- `EvaluacionTecnica.Business`: capa de servicios de negocio
-- `EvaluacionTecnica.Data`: capa de acceso a datos
-- `SQL/EvaluacionTecnicaDB.sql`: script único de base de datos (tablas, inserts, consultas)
-
-## Cómo correr (desarrollo)
-1) Restaurar y compilar
-```bash
-dotnet build EvaluacionTecnica.sln
-```
-2) Ejecutar la capa de presentación (ASP.NET Core MVC)
-```bash
-cd EvaluacionTecnica.Presentation
-dotnet run
-```
-La aplicación se inicia en la URL indicada por el `dotnet run` (perfiles http/https generados por la plantilla MVC).
+- `EvaluacionTecnica.Presentation`: capa MVC (controllers, views, login/API)
+- `EvaluacionTecnica.Business`: servicios de negocio
+- `EvaluacionTecnica.Data`: entidades, DbContext y repositorios EF Core
+- `SQL/`: scripts `tables.sql`, `inserts.sql`, `queries.sql` y consolidado `EvaluacionTecnicaDB.sql`
+- `setup_db.sh` / `setup_db.ps1`: scripts para provisionar SQL Server en Docker y ejecutar los SQL
 
 ## Base de datos
-1) Arranca una instancia de SQL Server local (o contenedor). Ejemplo Docker rápido:
+### Opción A: Docker (recomendada)
 ```bash
-docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=<TuPassword>" -p 1433:1433 -d mcr.microsoft.com/mssql/server:2022-latest
+./setup_db.sh
 ```
-2) Ejecuta el script único cuando esté completo:
-```bash
-sqlcmd -S localhost,1433 -U sa -P "<TuPassword>" -i SQL/EvaluacionTecnicaDB.sql
-```
-3) Configura la cadena de conexión en `EvaluacionTecnica.Presentation/appsettings.json` (se agregará al implementar la lógica de datos) apuntando a la base `EvaluacionTecnicaDB`.
+Levanta Azure SQL Edge en Docker, espera y ejecuta `tables.sql`, `inserts.sql`, `queries.sql` contra `EvaluacionTecnicaDB` en `localhost:1433` con `sa/SimetricaAuth2025!`.
 
-## Estado actual
-- Repositorio inicializado con solución, proyectos de las tres capas y referencias configuradas.
-- Pendiente: agregar entidades, servicios, controladores/vistas y completar el script `EvaluacionTecnicaDB.sql` con tablas, inserts y consultas requeridas.
+### Opción B: Manual
+1) Asegura un SQL Server accesible (local o remoto).
+2) Ejecuta el script único:
+```bash
+sqlcmd -S localhost,1433 -U sa -P "SimetricaAuth2025!" -i SQL/EvaluacionTecnicaDB.sql
+```
+3) Verifica que la cadena de conexión en `EvaluacionTecnica.Presentation/appsettings.json` apunte a esa instancia/base.
+
+## Cómo correr la app
+```bash
+dotnet build EvaluacionTecnica.sln
+dotnet run --project EvaluacionTecnica.Presentation
+```
+Por defecto escucha en `http://localhost:5258` (según `launchSettings.json`).
+
+## Pruebas rápidas
+- Login API:
+```bash
+curl -i -X POST "http://localhost:5258/api/LoginApi" \
+  -H "Content-Type: application/json" \
+  -d '{"Usuario_Nombre":"ADMIN","Contrasena":"SimetricaAuth2025!"}'
+```
+- UI CRUD: navega a `http://localhost:5258`, haz login y usa los menús Roles/Usuarios para crear/editar/eliminar.
+
+## Notas
+- Scripts SQL incluyen tablas ROLE/USUARIO, inserts de ADMIN/APLICANTE y consultas (inner/left/right/full join y subconsulta).
+- Credenciales sembradas (via inserts): `ADMIN / SimetricaAuth2025!`, `APLICANTE / SimetricaAuth2025!`.

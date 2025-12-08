@@ -1,0 +1,41 @@
+USE EvaluacionTecnicaDB;
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = 'EvaluacionTecnicaDB')
+BEGIN
+    CREATE DATABASE EvaluacionTecnicaDB;
+END
+GO
+
+USE EvaluacionTecnicaDB;
+GO
+
+IF OBJECT_ID('dbo.USUARIO', 'U') IS NOT NULL DROP TABLE dbo.USUARIO;
+IF OBJECT_ID('dbo.ROLE', 'U') IS NOT NULL DROP TABLE dbo.ROLE;
+GO
+
+CREATE TABLE ROLE (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre NVARCHAR(100) NOT NULL UNIQUE,
+    Usuario_Transaccion NVARCHAR(50) DEFAULT 'USER',
+    Fecha_Transaccion DATETIME DEFAULT SYSDATETIME()
+);
+GO
+
+CREATE TABLE USUARIO (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    RoleId INT NOT NULL,
+    Nombre NVARCHAR(100) NOT NULL,
+    Apellido NVARCHAR(100) NOT NULL,
+    Cedula BIGINT NOT NULL UNIQUE,
+    Usuario_Nombre NVARCHAR(50) NOT NULL UNIQUE,
+    Contrasena NVARCHAR(255) NOT NULL,
+    Fecha_Nacimiento DATE NOT NULL,
+    Usuario_Transaccion NVARCHAR(50) DEFAULT 'USER',
+    Fecha_Transaccion DATETIME DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_Usuario_Role FOREIGN KEY (RoleId) REFERENCES ROLE(Id)
+);
+GO
+
+CREATE INDEX IX_Usuario_Fecha_Nacimiento ON USUARIO(Fecha_Nacimiento);
+GO
